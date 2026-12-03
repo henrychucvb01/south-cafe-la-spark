@@ -39,7 +39,7 @@ function MarketplaceDetails({reward:r,school,now,balance,ownContribution}){
  const complete=goal>0&&remainder===0;
  const cheer=complete?'We did it!':percent>=80?'So close!':percent>=50?'Halfway there!':percent>0?"We're making progress!":"Let's get this started!";
  return <div className="sr-pool-progress" data-complete={complete}>
-  <div className="sr-progress-heading"><strong>{complete?'✦ ':''}{cheer}</strong><b>{percent}%</b></div>
+  <div className="sr-progress-heading"><strong>{complete?'✦ ':''}{cheer}</strong><b className="sr-progress-percent">{percent}%</b></div>
   <div className="sr-market-progress" role="progressbar" aria-label="Community goal progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
    <span style={{width:`${percent}%`}}/></div>
   <small><strong>{points(total)} / {points(goal)}</strong> SPARK Points contributed</small>

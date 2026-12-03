@@ -57,8 +57,11 @@
 .sr-store-price,.sr-pool-progress,.sr-auction-detail{display:grid;gap:6px}
 .sr-store-price>strong{font-size:19px}
 .sr-progress-heading,.sr-auction-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
-.sr-market-progress{height:10px;border-radius:999px;background:#f2ebdb;overflow:hidden}
-.sr-market-progress span{height:100%;display:block;background:linear-gradient(90deg,#bc7612,#efbc43);border-radius:inherit;transition:width .45s ease}
+.sr-pool-progress .sr-progress-heading{align-items:center}
+.sr-progress-percent{padding:2px 8px;border-radius:999px;background:#ffefc4;color:#62430b;font-size:12px;font-variant-numeric:tabular-nums}
+.sr-market-progress{height:14px;padding:2px;box-sizing:border-box;border-radius:999px;background:repeating-linear-gradient(115deg,#193754 0 6px,#23435f 6px 12px);box-shadow:inset 0 1px 3px #081a31;overflow:hidden}
+.sr-market-progress span{height:100%;display:block;background:linear-gradient(180deg,#ffe388,#efba4b 52%,#d99824);border-radius:inherit;box-shadow:inset 0 1px 0 #fff3b5;transition:width .45s ease}
+.sr-pool-progress[data-complete=true] .sr-progress-percent{background:#f4cc69;color:#402903}
 .sr-pool-progress[data-complete=true] .sr-progress-heading{color:#146143;animation:sr-collect .65s ease-out}
 .sr-auction-status{margin:0;padding:5px 8px;border-radius:8px;background:#edf2f8;font-weight:750;font-size:13px}
 .sr-auction-status[data-tone=winning]{background:#e6f4ea;color:#145334}
