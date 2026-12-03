@@ -19,11 +19,12 @@ test('Monthly Cup bands include tied boundary ranks without exposing reward rule
  expect([1,5,5,6,17,17,18].map(rank=>monthlyBand({rank}))).toEqual(['cup-top-five','cup-top-five','cup-top-five','cup-top-seventeen','cup-top-seventeen','cup-top-seventeen','']);
 });
 test('closed-month standings use the frozen results instead of subsequently edited points',async()=>{
- supabase.rpc.mockReturnValueOnce({abortSignal:()=>Promise.resolve({data:[{month:'2026-08-01',location_id:2,school_name:'School Two',location_code:'2222',points:40,rank:1},{month:'2026-08-01',location_id:1,school_name:'School One',location_code:'1111',points:30,rank:2}],error:null})});
+ supabase.rpc.mockReturnValueOnce({abortSignal:()=>Promise.resolve({data:[{month:'2026-08-01',location_id:2,school_name:'School Two',location_code:'2222',points:40,rank:1},{month:'2026-08-01',location_id:1,school_name:'School One',location_code:'1111',points:30,rank:2,monthly_points_earned:90}],error:null})});
  await act(async()=>root.render(<SupervisorLeaderboard compact currentLocationId={1}/>));
  await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent.includes('View results')).click());
  expect(host.querySelector('tbody tr').textContent).toContain('School Two');
  expect(host.querySelector('tbody tr').className).toContain('cup-top-five');
+ expect(host.querySelectorAll('tbody tr')[1].textContent).toContain('90');
  expect(host.textContent).not.toMatch(/pull|token|reward/i);
 });
 
@@ -50,5 +51,26 @@ test('development reward overlay uses earning month without changing live rows',
  await act(async()=>root.render(<SupervisorLeaderboard compact currentLocationId={1}/>));
  expect(host.textContent).toContain('Development preview');
  const first=host.querySelector('tbody tr');expect(first.textContent).toContain('School One');expect(first.textContent).toContain('30');
- expect(supabase.from.mock.calls.every(([table])=>['locations','spark_points'].includes(table))).toBe(true);
+ expect(supabase.from.mock.calls.every(([table])=>['locations','spark_points_scoring'].includes(table))).toBe(true);
+});
+
+test('wallet transactions do not change the monthly leader',async()=>{
+ const original=supabase.from.getMockImplementation();
+ const rows=[
+  {location_id:1,points:60,earned_points:60,service_date:'2026-09-10'},
+  {location_id:1,points:-50,earned_points:0,service_date:'2026-09-11'},
+  {location_id:2,points:50,earned_points:50,service_date:'2026-09-10'},
+  {location_id:2,points:20,earned_points:0,service_date:'2026-09-12'},
+  {location_id:1,points:-5,earned_points:-5,service_date:'2026-09-13'},
+ ];
+ supabase.from.mockImplementation(table=>{
+  const query=original(table);
+  if(table==='spark_points_scoring')query.abortSignal=()=>Promise.resolve({data:rows,error:null});
+  return query;
+ });
+ await act(async()=>root.render(<SupervisorLeaderboard compact currentLocationId={1}/>));
+ const entries=[...host.querySelectorAll('tbody tr')];
+ expect(entries[0].textContent).toContain('School One');
+ expect(entries[0].textContent).toContain('55');
+ expect(entries[1].textContent).toContain('50');
 });

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const db=new PGlite();
 const id='00000000-0000-0000-0000-000000000001';
 try {
- await db.exec(`create role anon;create role authenticated;
+ await db.exec(`create role anon;create role authenticated;create role service_role;
  create table locations(id bigint primary key,school_name text,location_code text,active boolean);
  create table spark_points(id bigint generated always as identity primary key,location_id bigint,points integer,point_type text,description text,service_date date,source text,unique_key text unique,created_at timestamptz default now());
  create table monitoring_records(id uuid primary key,location_id bigint,monitoring_type text,monitoring_number integer,school_year text,monitoring_date date,status text,locked boolean,monitor_role text,perfect_monitoring_override boolean,had_correction_requested boolean);
@@ -60,6 +60,22 @@ try {
  await close('2027-08-01T07:35:00Z');
  assert.equal((await scalar("select points from spark_monthly_cup_results where month='2027-06-01' and location_id=2")).points,0);
  assert.equal((await scalar("select count(*) n from spark_monthly_cup_months where month='2027-07-01'")).n,0);
+ // Keep the original snapshots and token balances while separating wallet activity.
+ await db.exec(await readFile('supabase/migrations/20261203120000_monthly_points_earned.sql','utf8'));
+ const types=['rewards_purchase','rewards_refund','bingo_replacement_purchase','mystery_unlock_purchase',
+  'mystery_unlock_refund','mystery_guess_purchase','mystery_guess_refund'];
+ await db.exec("insert into spark_points(location_id,points,point_type,service_date,unique_key) values (1,60,'test','2027-09-10','earn1'),(2,50,'test','2027-09-10','earn2'),(1,-5,'supervisor_adjustment','2027-09-10','correction')");
+ for(const type of types) await db.query(
+  "insert into spark_points(location_id,points,point_type,service_date,unique_key) values(1,$1,$2,'2027-09-11',$2)",
+  [type.endsWith('refund')?3:-20,type]);
+ const totals=await scalar("select sum(points) balance, sum(earned_points) earned from spark_points_scoring where location_id=1 and service_date between '2027-09-01' and '2027-09-30'");
+ assert.deepEqual(totals,{balance:-16,earned:55});
+ await close('2027-10-01T08:35:00Z');
+ assert.deepEqual(await scalar("select points,rank,tokens from spark_monthly_cup_results where month='2027-09-01' and location_id=1"),{points:55,rank:1,tokens:2});
+ await db.exec("insert into spark_points(location_id,points,point_type,service_date,unique_key) values (1,-10,'supervisor_adjustment','2027-09-10','late-adjustment')");
+ const corrected=(await scalar("select spark_monthly_cup_standings('2027-09-01','2027-09-01') result")).result[0];
+ assert.equal(corrected.monthly_points_earned,45);
+ assert.equal(corrected.rank,1);
  // Public callers can only read standings; rules, token amounts and payouts stay private.
  await db.exec('grant insert,update on spark_points to anon;grant usage on sequence spark_points_id_seq to anon;set role anon');
  const display=(await scalar("select spark_monthly_cup_standings('2026-09-01','2026-09-30') result")).result;

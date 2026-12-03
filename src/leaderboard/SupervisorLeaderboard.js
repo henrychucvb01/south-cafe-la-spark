@@ -85,13 +85,13 @@ function rankScores(schools, scoreMap) {
   });
 }
 
-function sumPoints(points, start, end) {
+function sumPoints(points, start, end, earnedOnly = false) {
   const totals = new Map();
   points.forEach((row) => {
     const date = row.service_date || String(row.created_at || "").slice(0, 10);
     if (!date || date < start || date > end) return;
     const id = String(row.location_id);
-    totals.set(id, Number(totals.get(id) || 0) + Number(row.points || 0));
+    totals.set(id, Number(totals.get(id) || 0) + Number((earnedOnly ? row.earned_points ?? row.points : row.points) || 0));
   });
   return totals;
 }
@@ -115,8 +115,8 @@ export async function fetchAllSeasonPoints(start, end, signal) {
 
   while (true) {
     const { data, error } = await supabase
-      .from("spark_points")
-      .select("location_id, points, service_date, created_at")
+      .from("spark_points_scoring")
+      .select("location_id, points, earned_points, service_date, created_at")
       .gte("service_date", start)
       .lte("service_date", end)
       .order("service_date", { ascending: true })
@@ -232,7 +232,7 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
     const month = selectedMonth;
     const bounds = monthBounds(month.year, month.month, season);
     const previewPoints=[...points,...gamePreview.rewards];
-    const monthScores = sumPoints(previewPoints, bounds.start, bounds.end);
+    const monthScores = sumPoints(previewPoints, bounds.start, bounds.end, true);
     const seasonToDateEnd = today < season.end ? today : season.end;
     const seasonScores = sumPoints(previewPoints, season.start, seasonToDateEnd);
 
@@ -252,6 +252,13 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
       previousRankMap = new Map(rankScores(schools, previousScores).map((row) => [row.id, row.rank]));
     }
 
+    const finalRows = finalMonths.filter(row => row.month === `${selectedMonthKey}-01`).map(row => ({
+      id: String(row.location_id), schoolName: row.school_name, locationCode: row.location_code,
+      points: Number(row.points), rank: Number(row.rank),
+      earnedPoints: row.monthly_points_earned == null ? null : Number(row.monthly_points_earned),
+      ledgerVerified: row.ledger_verified !== false
+    }));
+    const finalBySchool = new Map(finalRows.map(row => [row.id, row]));
     const seasonRows = rankScores(schools, seasonScores).map((row) => {
       const selectedCurrentRank = currentRankMap.get(row.id);
       const previousRank = previousRankMap.get(row.id);
@@ -261,23 +268,23 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
           selectedIndex > 0 && previousRank && selectedCurrentRank
             ? previousRank - selectedCurrentRank
             : 0,
-        monthPoints: Number(monthScores.get(row.id) || 0),
+        monthPoints: finalBySchool.get(row.id)?.earnedPoints ?? finalBySchool.get(row.id)?.points ?? Number(monthScores.get(row.id) || 0),
       };
     });
 
-    const finalRows = finalMonths.filter(row => row.month === `${selectedMonthKey}-01`).map(row => ({ id: String(row.location_id), schoolName: row.school_name, locationCode: row.location_code, points: Number(row.points), rank: Number(row.rank) }));
     const previewFinal = finalRows.length && gamePreview.rewards.length ? rankScores(schools, new Map(finalRows.map(row=>[row.id,row.points+gamePreview.rewards.filter(r=>String(r.location_id)===row.id && r.service_date>=bounds.start && r.service_date<=bounds.end).reduce((n,r)=>n+Number(r.points),0)]))) : finalRows;
     const monthRows = (previewFinal.length ? previewFinal : rankScores(schools, monthScores)).map((row) => ({
       ...row,
       seasonRank: currentRankMap.get(row.id) || "—",
     }));
 
+    const publishedMonth = finalRows.length > 0;
     const bestMonth = monthRows.length ? monthRows[0].points : 0;
     const monthlyWinners = monthRows.filter((row) => row.points === bestMonth && bestMonth > 0);
     const bestSeason = seasonRows.length ? seasonRows[0].points : 0;
     const seasonLeaders = seasonRows.filter((row) => row.points === bestSeason && bestSeason > 0);
 
-    return { seasonRows, monthRows, monthlyWinners, seasonLeaders };
+    return { seasonRows, monthRows, monthlyWinners, seasonLeaders, publishedMonth };
   }, [schools, points, gamePreview.rewards, finalMonths, selectedMonth, selectedMonthKey, season, seasonMonths, today]);
 
   const selectedBounds = monthBounds(selectedMonth.year, selectedMonth.month, season);
@@ -341,7 +348,7 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
         ) : (
           <div className="spark-daily-leaderboard-table-wrap">
             <table className="spark-daily-leaderboard-table">
-              <thead><tr><th>Rank</th><th>School</th><th>Monthly Points</th></tr></thead>
+              <thead><tr><th>Rank</th><th>School</th><th>Monthly Points Earned</th></tr></thead>
               <tbody>
                 {monthlyRows.map((row) => {
                   const isCurrentSchool = String(row.id) === String(currentLocationId);
@@ -350,9 +357,9 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
                       <td className="spark-leaderboard-rank">{row.rank === 1 ? "🥇" : row.rank === 2 ? "🥈" : row.rank === 3 ? "🥉" : row.rank}</td>
                       <td className="spark-daily-leaderboard-school">
                         <strong>{row.schoolName}</strong>
-                        {isCurrentSchool && <span>Your school{pointsToMoveUp ? ` • ${pointsToMoveUp} point${pointsToMoveUp === 1 ? "" : "s"} to move up` : " • Currently leading"}</span>}
+                        {isCurrentSchool && <span>Your school{monthComplete ? "" : pointsToMoveUp ? ` • ${pointsToMoveUp} point${pointsToMoveUp === 1 ? "" : "s"} to move up` : " • Currently leading"}</span>}
                       </td>
-                      <td className="spark-leaderboard-points">{row.points.toLocaleString()}</td>
+                      <td className="spark-leaderboard-points">{(row.earnedPoints ?? row.points).toLocaleString()}{row.ledgerVerified===false&&<small> · Published total</small>}</td>
                     </tr>
                   );
                 })}
@@ -465,7 +472,7 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
               <p>
                 {view === "season"
                   ? `Cumulative SPARK points. Movement compares the end-of-${MONTH_NAMES[selectedMonth.month]} season position with the previous month.`
-                  : `Only SPARK points earned during ${selectedMonthLabel}.`}
+                  : `SPARK points earned during ${selectedMonthLabel}.${calculations.publishedMonth ? " Rankings show the published Cup results." : ""}`}
               </p>
             </div>
             <div className="spark-leaderboard-no-bonus">Trophies add 0 bonus points</div>
@@ -510,7 +517,7 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
                       {view === "season" && (
                         <td className="spark-leaderboard-number muted">{row.monthPoints.toLocaleString()}</td>
                       )}
-                      <td className="spark-leaderboard-points">{row.points.toLocaleString()}</td>
+                      <td className="spark-leaderboard-points">{(row.earnedPoints ?? row.points).toLocaleString()}{row.ledgerVerified===false&&<small> · Published total</small>}</td>
                     </tr>
                   ))}
                 </tbody>
