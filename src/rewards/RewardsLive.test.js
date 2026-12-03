@@ -25,7 +25,7 @@ test('auction closing gets one final refresh before polling stops',async()=>{
   data.catalog=[{...data.catalog[0],type:'auction',config:{starting_bid:10,increment:10},opens_at:new Date(Date.now()-60000).toISOString(),closes_at:new Date(Date.now()+1000).toISOString()}];
   await act(async()=>root.render(<ManagerRewards location={{id:1}} employee={{id:11}} managerPin="pin" onBack={()=>{}}/>));
   const initial=rewardsRequest.mock.calls.length;data.catalog=[];data.balance='120';
-  await act(async()=>jest.advanceTimersByTime(30000));expect(rewardsRequest.mock.calls.length).toBe(initial+1);expect(host.textContent).toContain('120 SPARK Points');
+  await act(async()=>jest.advanceTimersByTime(30000));expect(rewardsRequest.mock.calls.length).toBe(initial+1);expect(host.querySelector('[aria-label="120 SPARK Points"]').textContent).toBe('120');
   await act(async()=>jest.advanceTimersByTime(30000));expect(rewardsRequest.mock.calls.length).toBe(initial+1);
  }finally{act(()=>root.unmount());root=createRoot(host);jest.useRealTimers();}
 });

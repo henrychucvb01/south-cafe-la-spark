@@ -53,8 +53,11 @@ export function RewardsPage({data,preview=false,onlyReward,onBack,run,busy,error
   <header className="sr-page-heading sr-market-header">
    <div>{preview&&<strong className="sr-preview-label">Supervisor Preview · Read-only</strong>}
     <h1>SPARK Rewards</h1><p>You've earned it. Now make it count!</p></div>
-   <div className="sr-balance sr-market-balance"><span className="sr-coin" aria-hidden="true">★</span>
-    <div><span>Available SPARK Points</span><strong>{data.location_id?points(data.balance)+' SPARK Points':'Select a school'}</strong></div></div>
+   <div className="sr-balance sr-market-balance">
+    <span><span aria-hidden="true">⚡ </span>SPARK POINTS</span>
+    <strong aria-label={data.location_id?`${points(data.balance)} SPARK Points`:undefined}>{data.location_id?points(data.balance):'Select a school'}</strong>
+    <small>Available to spend</small>
+   </div>
   </header>
   <div className="sr-market-tools">
    {onBack&&<button onClick={onBack}>← Back to Daily Bites</button>}
