@@ -42,10 +42,10 @@ test('manager showdowns use soonest deadline without mutating data or supervisor
  data.admin=true;await render(<SideQuestShowdowns data={data} run={run} busy={false}/>);
  expect([...host.querySelectorAll('.sd-round h4')].map(e=>e.textContent)).toEqual(['Later showdown','Sooner showdown']);
 });
-test('no active manager showdowns hides the section while preserving history and submission dialog',async()=>{
+test('no active manager showdowns hides the section while keeping the submission dialog available',async()=>{
  data.showdowns.rounds[0].state='finalized';
  await render(<SideQuestShowdowns data={data} run={run} busy={false}/>);
- expect(host.querySelector('.sd')).toBeNull();expect(host.querySelector('h3')).toBeNull();expect(host.textContent).toContain('Showdown photographs & history');
+ expect(host.querySelector('.sd')).toBeNull();expect(host.querySelector('h3')).toBeNull();expect(host.textContent).not.toContain('Showdown photographs & history');
  await render(<SideQuestShowdowns data={data} run={run} busy={false} challengeQuest={quest} onCloseChallenge={()=>{}} PhotoPicker={()=>null}/>);
  expect(document.querySelector('dialog')).not.toBeNull();
  data.showdowns.rounds=[];await render(<SideQuestShowdowns data={data} run={run} busy={false}/>);expect(host.innerHTML).toBe('');
@@ -78,7 +78,7 @@ test('canceled rounds appear only in history and do not block a corrected challe
  data.showdowns.rounds[0].state='cancelled';data.showdowns.rounds[0].cancelled_at=new Date().toISOString();
  expect(canChallenge(data,quest)).toBe(true);
  await render(<SideQuestShowdowns data={data} run={run} busy={false}/>);
- expect(host.querySelector('.sd')).toBeNull();expect(host.querySelector('[role=timer]')).toBeNull();expect(host.textContent).toContain('Challenge canceled · champion unchanged');
+ expect(host.querySelector('.sd')).toBeNull();expect(host.querySelector('[role=timer]')).toBeNull();expect(host.textContent).not.toContain('Showdown photographs & history');
  await render(<ShowdownCardTools data={data} quest={quest} onChallenge={()=>{}}/>);expect(host.textContent).not.toContain('and lost!');
 });
 

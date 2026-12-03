@@ -84,7 +84,7 @@ export default function SideQuestShowdowns({data,run,busy,challengeQuest,onClose
   {active.map(r=><Round key={r.id} round={r} data={data} run={run} busy={busy} onZoom={setZoom}/>)}
   {!data.admin&&sd.submissions.filter(s=>s.state==='rejected').map(s=><p key={s.id} className="sd-status">Your photograph for {data.quests.find(q=>q.id===s.quest)?.name||'this quest'} was not approved. You may submit a corrected photo while eligible.</p>)}
   {!data.admin&&sd.submissions.filter(s=>s.state==='cancelled').map(s=><p key={s.id} className="sd-status">Your challenge for {data.quests.find(q=>q.id===s.quest)?.name||'this quest'} was canceled.</p>)}
-  {!!history.length&&<details className="sd-history"><summary>Showdown photographs & history · {history.length}</summary>{history.map(r=><Round key={r.id} round={r} data={data} run={run} busy={busy} onZoom={setZoom}/>)}</details>}
+  {data.admin&&!!history.length&&<details className="sd-history"><summary>Showdown photographs & history · {history.length}</summary>{history.map(r=><Round key={r.id} round={r} data={data} run={run} busy={busy} onZoom={setZoom}/>)}</details>}
   {challengeQuest&&<Submission key={challengeQuest.id} quest={challengeQuest} data={data} run={run} busy={busy} onClose={onCloseChallenge} PhotoPicker={PhotoPicker}/>}
   {zoom&&<Dialog title={`${zoom.school} photograph`} onClose={()=>setZoom(null)}><img className="sd-zoom" src={zoom.url} alt={`${zoom.school} enlarged photograph`}/></Dialog>}
  </Container>;
