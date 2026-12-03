@@ -13,7 +13,6 @@ const tracking={
  scorecard:'Monthly Scorecard opened',sidequest:'First approved Side Quest win',
  guess:'Mystery Photo guess submitted',reaction:'Reaction to a published Spotlight'
 };
-const actions={approve:'Approved',reverse:'Reversed approval',replace:'Replaced square',issue:'Issued new card',create:'Created challenge'};
 async function request(pin,action,args={}){
  const {data,error}=await supabase.rpc('spark_bingo_supervisor',{p_pin:pin,p_action:action,...args});
  if(error)throw error;
@@ -98,14 +97,6 @@ export default function SupervisorBingo({supervisorPin}){
      <label>Completion requirements<textarea name="detail" maxLength={400} required/></label>
      <button disabled={busy}>Create challenge</button>
     </form>
-   </details>
-   <details><summary>Supervisor history</summary>
-    {data.history.length?<ul>{data.history.map(event=><li key={event.id}>
-     {new Date(event.created_at).toLocaleString('en-US',{timeZone:'America/Los_Angeles'})} · {actions[event.action]}
-     {event.square!==null&&` · Square ${event.square+1}`}
-     {event.old_goal&&` · ${byId.get(event.old_goal)?.label||event.old_goal}`}
-     {event.new_goal&&` · ${byId.get(event.new_goal)?.label||event.new_goal}`}
-    </li>)}</ul>:<p>No supervisor actions yet.</p>}
    </details>
   </>}
  </section>;

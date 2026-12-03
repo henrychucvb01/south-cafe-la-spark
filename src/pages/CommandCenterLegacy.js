@@ -1120,7 +1120,7 @@ function CommandCenter({ onExit, onPreviewFinishLine, onOpenSchoolAnalytics, sup
 
           {octoberEnabled&&<button className={`command-nav-button ${view === "games" ? "active" : ""}`} onClick={() => setView("games")}><span aria-hidden="true">🎃</span>Games &amp; Challenges</button>}
           {octoberEnabled&&<button className={`command-nav-button ${view === "photo-library"?"active":""}`} onClick={()=>setView("photo-library")}><span aria-hidden="true">📷</span>Photo Library</button>}
-          <button className={`command-nav-button ${view === "bingo"?"active":""}`} onClick={()=>setView("bingo")}>Bingo Management</button>
+          <button className={`command-nav-button ${view === "bingo"?"active":""}`} onClick={()=>setView("bingo")}><span aria-hidden="true">🎯</span>Bingo Management</button>
           {rewardsAvailable&&<button className={`command-nav-button ${view === 'rewards'?'active':''}`} onClick={()=>setView('rewards')}><span aria-hidden="true">🎁</span>Rewards Management</button>}
           <button className={`command-nav-button ${view === "spotlight" ? "active" : ""}`} onClick={() => setView("spotlight")}><span aria-hidden="true">✦</span>SPARK Spotlight</button>
           <button className={`command-nav-button ${view === "breakfast" ? "active" : ""}`} onClick={() => setView("breakfast")}><span aria-hidden="true">🥣</span>Breakfast</button>
