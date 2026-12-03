@@ -1,0 +1,19 @@
+.supervisor-bingo { color:#18324b; }
+.supervisor-bingo-toolbar { display:flex; flex-wrap:wrap; gap:.8rem; align-items:end; }
+.supervisor-bingo label { display:grid; gap:.3rem; }
+.supervisor-bingo :is(select,input,textarea) { font:inherit; border:1px solid #a9bdce; border-radius:8px; padding:.45rem .65rem; }
+.supervisor-bingo button { font:inherit; background:#fff; color:#18324b; border:1px solid #a9bdce; border-radius:8px; padding:.45rem .65rem; }
+.supervisor-bingo button:disabled { opacity:.7; }
+.supervisor-bingo-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.4rem; }
+.supervisor-bingo-grid button { display:grid; align-content:start; gap:.28rem; text-align:left; overflow-wrap:anywhere; }
+.supervisor-bingo-grid .bingo-complete { background:#eaf7ee; border-color:#70a980; }
+.supervisor-bingo-grid button[aria-pressed=true] { outline:2px solid #176375; outline-offset:1px; }
+.supervisor-bingo-selection,.supervisor-bingo details { margin-top:1rem; padding:.7rem; border:1px solid #ccdce7; border-radius:8px; }
+.supervisor-bingo-table { overflow:auto; max-height:25rem; margin-top:.5rem; }
+.supervisor-bingo-table table { width:100%; border-collapse:collapse; }
+.supervisor-bingo-table :is(th,td) { text-align:left; border-bottom:1px solid #dce6ef; padding:.4rem .55rem; }
+.supervisor-bingo-table thead { position:sticky; top:0; background:#edf5fa; }
+@media(max-width:620px) {
+ .supervisor-bingo-grid { gap:.2rem; }
+ .supervisor-bingo-grid button { font-size:.75rem; padding:.3rem; }
+}
