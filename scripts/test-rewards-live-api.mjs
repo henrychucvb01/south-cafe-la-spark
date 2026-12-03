@@ -8,3 +8,41 @@ assert.equal((await call({action:'manager_context',token:'manager'})).status,200
 assert.equal((await call({action:'bid',token:'manager',payload:{amount:20}})).status,200);assert.equal((await call({action:'settings',pin:'admin',payload:{manager_enabled:true}})).status,200);
 denied=true;assert.equal((await call({action:'bid',token:'forged',payload:{amount:20}})).status,400);
 console.log('PASS live API: protocol 2, manager and supervisor routes require appropriate credentials, unknown/spin/save manager actions blocked, server RPC authorization errors retained, no-store responses.');
+
+const sharp=(await import('sharp')).default;
+const photo=(await sharp({create:{width:1000,height:700,channels:3,background:'#dda632'}}).png().toBuffer()).toString('base64');
+let uploaded,removed=false,saved,failSave=false;
+const imageHandler=createRewardsHandler({
+ rpc:async(name,args)=>{
+  if(name==='verify_supervisor_pin')return {data:args.p_pin==='admin'};
+  saved=args.p_payload;
+  return failSave?{error:{message:'Reward changed'}}:{data:{ok:true}};
+ },
+ storage:{from:name=>{
+  assert.equal(name,'spark-reward-art');
+  return {
+   upload:async(path,bytes,opts)=>{uploaded={path,bytes,opts};return {};},
+   getPublicUrl:path=>({data:{publicUrl:'https://example.org/'+path}}),
+   remove:async()=>{removed=true;},
+  };
+ }}
+},true,'spark_rewards_live');
+async function uploadRequest(pin){
+ let status;
+ await imageHandler({method:'POST',body:{action:'save',pin,payload:{id:'reward',image_upload:{base64:photo}}}},
+  {setHeader(){},status(code){status=code;return this;},json(){}});
+ return status;
+}
+assert.equal(await uploadRequest('invalid'),403);
+assert.equal(uploaded,undefined);
+assert.equal(await uploadRequest('admin'),200);
+assert.equal(saved.image_upload,undefined);
+assert.equal(saved.image_url,'https://example.org/'+uploaded.path);
+assert.equal(uploaded.opts.cacheControl,'31536000');
+const image=await sharp(uploaded.bytes).metadata();
+assert.deepEqual([image.format,image.width,image.height],['webp',640,380]);
+assert(!removed);
+failSave=true;
+assert.equal(await uploadRequest('admin'),400);
+assert(removed);
+console.log('PASS reward thumbnail upload authorization, optimization, caching and failed-save cleanup.');

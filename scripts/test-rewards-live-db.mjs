@@ -16,6 +16,8 @@ try{
  create function public.spark_bingo_season_balance(bigint) returns numeric language sql as $$select coalesce(sum(points),0) from public.spark_points where location_id=$1$$;`);
  await db.exec(await readFile('supabase/migrations/20261017150105_rewards_supervisor_only.sql','utf8'));
  await db.exec((await readFile(migration,'utf8')).replace(/-- CRON-BEGIN[\s\S]*?-- CRON-END/,''));
+ await db.exec("create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[])");
+ await db.exec(await readFile('supabase/migrations/20261203130000_rewards_marketplace.sql','utf8'));
  const admin=async(action,payload={})=>(await db.query('select public.spark_rewards_live($1,$2,null,$3) data',[action,'admin',payload])).rows[0].data;
  const call=async(action,school='one',payload={})=>(await db.query('select public.spark_rewards_live($1,null,$2,$3) data',[action,school,payload])).rows[0].data;
  const create=async(type,config,extra={})=>{const name=randomUUID();const result=await admin('save',{name,description:'Fictional reward',type,config,status:'published',active:true,fulfillment:'not_started',...extra});return result.catalog.find(r=>r.name===name);};
@@ -33,6 +35,13 @@ try{
  await assert.rejects(call('contribute','two',{id:pool.id,revision:pool.revision,request_id:randomUUID(),confirmed:true,amount:100}),/remaining/);
  await call('contribute','two',{id:pool.id,revision:pool.revision,request_id:randomUUID(),confirmed:true,amount:75});
  d=await call('manager_context');assert.equal(d.catalog.find(r=>r.id===pool.id).contributed,200);assert.equal(d.catalog.find(r=>r.id===pool.id).contributions.length,2);
+ assert.equal(d.catalog.find(r=>r.id===pool.id).own_contribution,125);
+ const currentPool=(await admin('context')).catalog.find(r=>r.id===pool.id);
+ await admin('save',{...currentPool,image_url:'https://example.org/thumb.webp'});
+ const updatedPool=(await call('manager_context','two')).catalog.find(r=>r.id===pool.id);
+ assert.equal(updatedPool.image_url,'https://example.org/thumb.webp');
+ assert.equal(updatedPool.contributed,200);
+ assert.equal(updatedPool.own_contribution,75);
  await admin('fulfill',{id:pool.id,confirmed:true});await assert.rejects(admin('cancel',{id:pool.id,confirmed:true}),/Fulfilled/);
  const auction=await create('auction',{starting_bid:10,reserve:150,increment:10,anti_sniping:true,trigger_minutes:2,extension_minutes:2},{opens_at:new Date(Date.now()-60000).toISOString(),closes_at:new Date(Date.now()+60000).toISOString()});
  const bid=(school,amount,id=randomUUID())=>call('bid',school,{id:auction.id,revision:auction.revision,request_id:id,amount,confirmed:true});

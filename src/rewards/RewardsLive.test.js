@@ -29,3 +29,22 @@ test('auction closing gets one final refresh before polling stops',async()=>{
   await act(async()=>jest.advanceTimersByTime(30000));expect(rewardsRequest.mock.calls.length).toBe(initial+1);
  }finally{act(()=>root.unmount());root=createRoot(host);jest.useRealTimers();}
 });
+
+test('marketplace activity filters auctions and opens history for wins',async()=>{
+ const auction={...data.catalog[0],id:'auction',type:'auction',name:'Dress the Supervisor',
+  opens_at:new Date(Date.now()-1000).toISOString(),closes_at:new Date(Date.now()+90000).toISOString(),
+  config:{starting_bid:10,increment:5},auction:{highest_bid:45,own_bid:30,reserve_met:true}};
+ data.catalog.push(auction);
+ data.activity=[{request_id:'win',reward_name:'Previous prize',kind:'bid',auction_won:true,amount:40},
+  {request_id:'refund',reward_name:'Old bid',kind:'bid',refunded:true,amount:15}];
+ await act(async()=>root.render(<RewardsPage data={data} />));
+ const buttons=()=>[...host.querySelectorAll('.sr-activity-strip button')];
+ await act(async()=>buttons().find(b=>b.textContent.includes('Outbid')).click());
+ expect([...host.querySelectorAll('.sr-reward h2')].map(h=>h.textContent)).toEqual(['Dress the Supervisor']);
+ expect(host.textContent).toContain("You've been outbid!");
+ expect(host.textContent).toContain('Reserve Met');
+ await act(async()=>buttons().find(b=>b.textContent.includes('Rewards won')).click());
+ expect(host.querySelector('.sr-market-history').open).toBe(true);
+ expect(host.querySelector('.sr-market-history').textContent).toContain('Previous prize');
+ expect(host.querySelector('.sr-market-history').textContent).not.toContain('Old bid');
+});

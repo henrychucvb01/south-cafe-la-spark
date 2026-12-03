@@ -4,7 +4,7 @@ const origin='http://127.0.0.1:4177';
 async function main(){
  const initial=await fetch(origin+'/api/rewards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:'a'.repeat(64),action:'context'})}).then(r=>r.json());assert.equal(initial.catalog.length,11);
  let data=structuredClone(initial);data.wheel=data.wheel.map(w=>({...w,approved:false,active:false}));const actions=[],errors=[];
- const browser=await chromium.launch({channel:'chrome',headless:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,channel:process.env.CHROMIUM_PATH?undefined:'chrome',headless:true});
  try{const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
  await context.route('**/*',async route=>{const req=route.request(),url=new URL(req.url());if(url.origin!==origin)return route.abort();if(url.pathname!=='/api/rewards')return route.continue();if(req.method()==='GET')return route.fulfill({json:{available:true}});const body=req.postDataJSON(),p=body.payload||{};actions.push(body.action);if(body.pin!=='a'.repeat(64))return route.fulfill({status:400,json:{error:'Supervisor authorization required'}});
   if(body.action==='save'){const at=data.catalog.findIndex(r=>r.id===p.id);const next={...p,id:p.id||crypto.randomUUID(),revision:(at<0?0:data.catalog[at].revision)+1};if(at<0)data.catalog.push(next);else data.catalog[at]=next;data.history.unshift({id:data.history.length+1,action:'save',record_id:next.id,created_at:new Date().toISOString()});}
@@ -21,7 +21,7 @@ async function main(){
  await first.getByRole('button',{name:'Duplicate',exact:true}).click();await expect(section.locator('tbody tr')).toHaveCount(12);assert.equal(data.catalog.at(-1).status,'draft');assert.equal(data.catalog.at(-1).active,false);
  await section.getByRole('button',{name:'Preview Manager Rewards Page',exact:true}).click();const preview=page.getByRole('dialog',{name:'Supervisor Preview',exact:true});await expect(preview).toContainText('125 SPARK Points');await expect(preview.locator('.sr-reward')).toHaveCount(12);for(const button of await preview.locator('.sr-card-body>button').all())await expect(button).toBeDisabled();
  fs.mkdirSync('test-results/rewards',{recursive:true});
- assert.equal(await preview.locator('.sr-manager>.sr-page-heading').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(6, 38, 66)','manager header uses SPARK navy');
+ assert.equal(await preview.locator('.sr-manager>.sr-page-heading').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(9, 35, 65)','manager header uses SPARK navy');
  assert.equal(await preview.locator('.sr-manager .sr-filters button[aria-pressed=true]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(231, 173, 60)','selected category uses SPARK gold');
  await preview.screenshot({path:'test-results/rewards/manager-brand-desktop.png'});
  await preview.getByRole('button',{name:'Mobile',exact:true}).click();await page.setViewportSize({width:390,height:844});await expect(preview.locator('.sr-mobile-preview')).toBeVisible();assert(await preview.locator('.sr-mobile-preview').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'branded manager preview has no mobile overflow');await preview.screenshot({path:'test-results/rewards/manager-preview.png'});await preview.screenshot({path:'test-results/rewards/manager-brand-mobile.png'});await preview.getByRole('button',{name:'Close dialog',exact:true}).click();

@@ -26,3 +26,66 @@
 .sr-manager>.sr-reward-grid{margin-top:16px}.sr-manager>.sr-reward-grid~h2{border-top:1px solid #c8d4df;margin-top:24px;padding-top:20px;color:#09234b}
 
 .sr-reward-action{margin-top:auto;width:100%;display:grid;gap:10px}.sr-reward-action label{display:grid;gap:6px;font-weight:600;font-size:14px}.sr-reward-action input{min-width:0;width:100%;box-sizing:border-box;min-height:44px;padding:10px;border:1px solid #9aafbe;border-radius:8px;font:inherit}.sr-reward-action button{width:100%;min-height:44px}
+
+/* Manager reward marketplace */
+.sr-manager.sr-marketplace{container-type:inline-size;background:#fbf6ec;padding:clamp(12px,2.6vw,26px);border-radius:22px;color:#102746}
+.sr-marketplace>.sr-market-header{margin:0;padding:clamp(17px,3.2vw,32px);border:0;border-radius:18px;background:radial-gradient(ellipse at 80% 5%,#294763,transparent 60%),linear-gradient(110deg,#092341,#102f50);align-items:center;gap:18px;box-shadow:0 8px 22px #0b2b4520}
+.sr-marketplace .sr-market-header h1{font:800 clamp(28px,4.1vw,46px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:0 0 6px}
+.sr-marketplace .sr-market-header p{margin:0;color:#fff4d6;font-size:15px}
+.sr-marketplace .sr-market-balance{background:#fff2cd;color:#182c46;border-radius:14px;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 15px}
+.sr-marketplace .sr-market-balance span,.sr-marketplace .sr-market-balance strong{color:#182c46}
+.sr-marketplace .sr-market-balance strong{font-size:clamp(16px,2.4vw,23px);white-space:nowrap}
+.sr-marketplace .sr-coin{width:40px;aspect-ratio:1;display:grid;place-items:center;flex:none;border-radius:50%;background:linear-gradient(150deg,#ffe991,#e5a83c);box-shadow:inset 0 0 0 2px #a96c28,inset 0 0 0 4px #ffefab;font-size:22px}
+.sr-market-tools,.sr-activity-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:11px 0}
+.sr-marketplace .sr-market-tools button{background:transparent;border-color:transparent;padding:4px 8px;min-height:32px}
+.sr-activity-strip button,.sr-marketplace .sr-filters button{border:0;border-radius:999px;background:#fff;box-shadow:0 2px 8px #4e361013;padding:8px 13px}
+.sr-activity-strip button[data-tone=winning]{background:#e6f4ea;color:#145334}
+.sr-activity-strip button[data-tone=outbid]{background:#fbe8db;color:#83310d}
+.sr-activity-strip button[aria-pressed=true]{outline:2px solid #a46b12}
+.sr-marketplace .sr-reward-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(11px,1.5vw,20px)}
+.sr-marketplace .sr-reward{border:0;border-radius:17px;box-shadow:0 4px 16px #53381915;background:#fff;overflow:hidden;min-width:0;transition:transform .2s,box-shadow .2s}
+@media(hover:hover){.sr-marketplace .sr-reward:hover{transform:translateY(-3px);box-shadow:0 9px 22px #53381926}}
+.sr-marketplace .sr-reward-image{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#ead9ad}
+.sr-marketplace .sr-card-body{padding:14px;gap:8px}
+.sr-marketplace .sr-card-body h2{font:700 clamp(18px,2vw,24px)/1.12 Georgia,serif;margin:0;letter-spacing:-.025em}
+.sr-marketplace .sr-reward-description{margin:0;color:#475977}
+.sr-marketplace .sr-card-status>span:first-child{background:#fff2d0;color:#674206;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800}
+.sr-marketplace .sr-reward-action{padding-top:5px}
+.sr-marketplace .sr-reward-action button{background:#efbb4e;border-color:#dfaa39;font-weight:800;color:#152642}
+.sr-marketplace .sr-reward-action button:disabled{opacity:.6}
+.sr-marketplace [data-reward-type=wheel] .sr-card-status>span:first-child{background:#eee4ff;color:#522588}
+.sr-store-price,.sr-pool-progress,.sr-auction-detail{display:grid;gap:6px}
+.sr-store-price>strong{font-size:19px}
+.sr-progress-heading,.sr-auction-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.sr-market-progress{height:10px;border-radius:999px;background:#f2ebdb;overflow:hidden}
+.sr-market-progress span{height:100%;display:block;background:linear-gradient(90deg,#bc7612,#efbc43);border-radius:inherit;transition:width .45s ease}
+.sr-pool-progress[data-complete=true] .sr-progress-heading{color:#146143;animation:sr-collect .65s ease-out}
+.sr-auction-status{margin:0;padding:5px 8px;border-radius:8px;background:#edf2f8;font-weight:750;font-size:13px}
+.sr-auction-status[data-tone=winning]{background:#e6f4ea;color:#145334}
+.sr-auction-status[data-tone=outbid]{background:#fbe8db;color:#83310d}
+.sr-auction-number{display:grid;gap:0}.sr-auction-number strong{font-size:30px;line-height:1.08;color:#102746}
+.sr-auction-meta{font-size:12px}
+.sr-reserve{color:#764100;font-size:13px}.sr-reserve[data-met=true]{color:#146143}
+.sr-countdown{color:#293f54;font-weight:700;font-variant-numeric:tabular-nums}.sr-countdown[data-urgent=true]{display:grid;color:#8f390e}
+.sr-marketplace details:not(.sr-help) summary{cursor:pointer;font-weight:700}
+.sr-market-history{background:white;border-radius:15px;padding:13px;margin-top:18px;box-shadow:0 3px 13px #53381914}
+.sr-market-history summary small{float:right;color:#586478;font-weight:500}
+.sr-reward-feedback,.sr-auction-wins p{color:#145334;background:#e9f6ec;border-radius:8px;padding:5px 8px;margin:0;animation:sr-collect .65s ease-out}
+.sr-auction-wins{display:grid;gap:6px;margin-top:12px}
+.sr-image-editor{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.sr-image-editor img{object-fit:cover;width:120px;aspect-ratio:16/9;border-radius:8px}
+@keyframes sr-collect{from{transform:scale(.96);opacity:.35}to{transform:scale(1);opacity:1}}
+@container(max-width:1000px){.sr-marketplace .sr-reward-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(max-width:760px){.sr-marketplace .sr-reward-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:470px){.sr-marketplace .sr-reward-grid{grid-template-columns:minmax(0,1fr)}.sr-marketplace>.sr-market-header{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.sr-marketplace *{animation:none!important;transition:none!important}.sr-marketplace .sr-reward:hover{transform:none}}
+.sr-auction-wins p{position:relative;overflow:hidden}
+.sr-win-confetti{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 8% 26%,#f5be40 0 3px,transparent 4px),radial-gradient(circle at 28% 59%,#c877aa 0 2px,transparent 3px),radial-gradient(circle at 57% 24%,#2d9a75 0 3px,transparent 4px),radial-gradient(circle at 83% 62%,#e99136 0 3px,transparent 4px),radial-gradient(circle at 94% 28%,#6460db 0 2px,transparent 3px);animation:sr-confetti .8s ease-out}
+@keyframes sr-confetti{0%{transform:translateY(-13px);opacity:0}35%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+.sr-marketplace>.sr-market-header{background-color:#092341}
+.sr-marketplace .sr-market-balance>div{display:grid;gap:2px}
+.sr-marketplace .sr-reward-art{aspect-ratio:16/9;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#ffe6a0,#dfac48)}
+.sr-reward-art span{position:relative;display:block;width:29%;height:44%;border-radius:4px 4px 10px 10px;background:linear-gradient(90deg,#173453 42%,#f5c25b 42% 58%,#173453 58%);box-shadow:0 8px 16px #28150839;transform:rotate(-8deg)}
+.sr-reward-art span::before{content:"";position:absolute;top:-8px;left:-6%;width:112%;height:23%;border-radius:5px;background:linear-gradient(90deg,#244c70 42%,#ffdc85 42% 58%,#244c70 58%)}
+.sr-reward-art span::after{content:"";position:absolute;top:-35%;left:32%;width:34%;height:32%;border:4px solid #fff0bd;border-radius:50% 50% 8% 8%}
+@container(max-width:470px){.sr-marketplace .sr-filters{gap:5px}.sr-marketplace .sr-filters button{padding:7px 9px;font-size:12px}}
