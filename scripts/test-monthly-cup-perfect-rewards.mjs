@@ -55,13 +55,31 @@ try {
  await assert.rejects(close('2026-11-01T08:35:00Z'),/check constraint/);
  assert.equal((await scalar("select count(*) n from spark_monthly_cup_months where month='2026-10-01'")).n,0);
  await db.exec('update mystery_balances set tokens=5 where location_id=1');assert.equal(await close('2026-11-01T08:35:00Z'),1);
+ await db.exec(await readFile('supabase/migrations/20261203120000_monthly_points_earned.sql','utf8'));
+ await db.exec("create schema october_live");
+ await db.exec(await readFile('supabase/migrations/202610010003_supervisor_month_adjustments.sql','utf8'));
+ await db.exec(await readFile('supabase/migrations/20261209120000_combined_winter_cup.sql','utf8'));
+ await db.exec(`insert into spark_points(location_id,points,point_type,service_date,unique_key) values
+ (1,30,'test','2026-12-01','winter-dec'),(1,40,'test','2027-01-31','winter-jan'),
+ (1,-100,'rewards_purchase','2027-01-31','winter-purchase'),(2,65,'test','2027-01-15','winter-runner-up'),
+ (2,100,'test','2027-02-01','winter-next-month')`);
+ assert.equal(await close('2027-01-01T08:35:00Z'),0);
+ assert.equal(await close('2027-02-01T07:59:59Z'),0);
+ assert.equal(await close('2027-02-01T08:00:00Z'),2);
+ assert.equal(await close('2027-02-01T08:35:00Z'),0);
+ assert.equal((await scalar("select count(*) n from spark_monthly_cup_months where month='2027-01-01'")).n,0);
+ assert.deepEqual(await scalar("select points,rank,tokens from spark_monthly_cup_results where month='2026-12-01' and location_id=1"),{points:70,rank:1,tokens:2});
+ await db.exec("insert into spark_points(location_id,points,point_type,service_date,source,unique_key) values (1,-10,'supervisor_adjustment','2027-01-31','supervisor','winter-correction')");
+ const winter=(await scalar("select spark_monthly_cup_standings('2026-12-01','2027-01-31') result")).result;
+ assert.equal(winter[0].location_id,2);
+ assert.equal(winter[1].monthly_points_earned,60);
  // June uses the existing June 7 competition cutoff; July has no Cup.
  await db.exec("insert into spark_points(location_id,points,point_type,service_date,unique_key) values(1,3,'test','2027-06-07','june'),(2,100,'test','2027-06-08','after-season'),(2,100,'test','2027-07-01','july')");
  await close('2027-08-01T07:35:00Z');
  assert.equal((await scalar("select points from spark_monthly_cup_results where month='2027-06-01' and location_id=2")).points,0);
  assert.equal((await scalar("select count(*) n from spark_monthly_cup_months where month='2027-07-01'")).n,0);
  // Keep the original snapshots and token balances while separating wallet activity.
- await db.exec(await readFile('supabase/migrations/20261203120000_monthly_points_earned.sql','utf8'));
+
  const types=['rewards_purchase','rewards_refund','bingo_replacement_purchase','mystery_unlock_purchase',
   'mystery_unlock_refund','mystery_guess_purchase','mystery_guess_refund'];
  await db.exec("insert into spark_points(location_id,points,point_type,service_date,unique_key) values (1,60,'test','2027-09-10','earn1'),(2,50,'test','2027-09-10','earn2'),(1,-5,'supervisor_adjustment','2027-09-10','correction')");

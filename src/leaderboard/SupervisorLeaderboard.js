@@ -44,6 +44,7 @@ function getSeasonMonths(season) {
     values.push({ year: season.startYear, month });
   }
   for (let month = 0; month <= 5; month += 1) {
+    if (season.endYear === 2027 && month === 0) continue;
     values.push({ year: season.endYear, month });
   }
   return values;
@@ -53,9 +54,14 @@ function monthKey(year, month) {
   return `${year}-${String(month + 1).padStart(2, "0")}`;
 }
 
+const isWinterCup = (year, month) => year === 2026 && month === 11;
+const monthLabel = ({ year, month }) => isWinterCup(year, month)
+  ? "December 2026–January 2027"
+  : `${MONTH_NAMES[month]} ${year}`;
+
 function monthBounds(year, month, season) {
   const first = new Date(year, month, 1);
-  const last = new Date(year, month + 1, 0);
+  const last = new Date(year, month + (isWinterCup(year, month) ? 2 : 1), 0);
   let start = toDateKey(first);
   let end = toDateKey(last);
 
@@ -142,13 +148,18 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
   const gamePreview=useGameRewards({location,employee,managerPin,supervisorPin});
   const season = useMemo(() => getSeason(), []);
   const seasonMonths = useMemo(() => getSeasonMonths(season), [season]);
-  const today = toDateKey(new Date());
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(new Date());
   const initialMonth = useMemo(() => {
     const current = seasonMonths.find(
-      (item) => item.year === new Date().getFullYear() && item.month === new Date().getMonth()
+      (item) => {
+        const { start, end } = monthBounds(item.year, item.month, season);
+        return (start <= today && today <= end) || monthKey(item.year, item.month) === today.slice(0, 7);
+      }
     );
     return current || seasonMonths[0];
-  }, [seasonMonths]);
+  }, [season, seasonMonths, today]);
 
   const [view, setView] = useState(compact ? "month" : "season");
   const [selectedMonthKey, setSelectedMonthKey] = useState(
@@ -290,7 +301,7 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
   const selectedBounds = monthBounds(selectedMonth.year, selectedMonth.month, season);
   const monthComplete = today > selectedBounds.end;
   const seasonComplete = today > season.end;
-  const selectedMonthLabel = `${MONTH_NAMES[selectedMonth.month]} ${selectedMonth.year}`;
+  const selectedMonthLabel = monthLabel(selectedMonth);
 
   const latestFinishedMonth = [...seasonMonths].reverse().find(item => monthBounds(item.year,item.month,season).end < today);
   const latestResultsKey = latestFinishedMonth ? monthKey(latestFinishedMonth.year,latestFinishedMonth.month) : null;
@@ -302,7 +313,7 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
   };
   const monthlyHighlight = latestFinishedMonth && !loading && !error && <div className={`spark-monthly-highlight ${seenResults !== latestResultsKey ? 'is-new' : ''}`}>
     <span className="spark-monthly-highlight-icon" aria-hidden="true">✦</span>
-    <div><span className="spark-monthly-highlight-kicker">{seenResults !== latestResultsKey ? 'NEW MONTHLY RESULTS' : 'MONTHLY RESULTS'}</span><strong>{MONTH_NAMES[latestFinishedMonth.month]} {latestFinishedMonth.year} standings are ready</strong><p>See where your school finished this month.</p></div>
+    <div><span className="spark-monthly-highlight-kicker">{seenResults !== latestResultsKey ? 'NEW MONTHLY RESULTS' : 'MONTHLY RESULTS'}</span><strong>{monthLabel(latestFinishedMonth)} standings are ready</strong><p>See where your school finished in the Cup.</p></div>
     <button type="button" onClick={showMonthlyResults}>View results →</button>
   </div>;
 
@@ -336,7 +347,7 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
         </div>
 
         {gamePreview.enabled&&<p>Development preview includes October Games test rewards; live Cup totals are unchanged.</p>}{gamePreview.error&&<p role="alert">Game test points could not refresh: {gamePreview.error}</p>}{monthlyHighlight}
-        <label className="spark-leaderboard-month-picker"><span>Standings month</span><select value={selectedMonthKey} onChange={event => setSelectedMonthKey(event.target.value)}>{seasonMonths.filter(item => monthBounds(item.year,item.month,season).start <= today).map(item => <option key={monthKey(item.year,item.month)} value={monthKey(item.year,item.month)}>{MONTH_NAMES[item.month]} {item.year}{monthBounds(item.year,item.month,season).end >= today ? " · In progress" : ""}</option>)}</select></label>
+        <label className="spark-leaderboard-month-picker"><span>Standings period</span><select value={selectedMonthKey} onChange={event => setSelectedMonthKey(event.target.value)}>{seasonMonths.filter(item => monthBounds(item.year,item.month,season).start <= today).map(item => <option key={monthKey(item.year,item.month)} value={monthKey(item.year,item.month)}>{monthLabel(item)}{monthBounds(item.year,item.month,season).end >= today ? " · In progress" : ""}</option>)}</select></label>
 
         {error ? (
           <div className="spark-leaderboard-error" role="alert">
@@ -451,14 +462,14 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
             </div>
 
             <label className="spark-leaderboard-month-picker">
-              <span>Standings month</span>
+              <span>Standings period</span>
               <select value={selectedMonthKey} onChange={(event) => setSelectedMonthKey(event.target.value)}>
                 {seasonMonths.map((item) => {
                   const key = monthKey(item.year, item.month);
                   const bounds = monthBounds(item.year, item.month, season);
                   return (
                     <option key={key} value={key} disabled={bounds.start > today}>
-                      {MONTH_NAMES[item.month]} {item.year}
+                      {monthLabel(item)}
                     </option>
                   );
                 })}
@@ -471,7 +482,7 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
               <h2>{view === "season" ? "Season Table" : `${selectedMonthLabel} Cup`}</h2>
               <p>
                 {view === "season"
-                  ? `Cumulative SPARK points. Movement compares the end-of-${MONTH_NAMES[selectedMonth.month]} season position with the previous month.`
+                  ? `Cumulative SPARK points. Movement compares the season position at the end of ${selectedMonthLabel} with the previous Cup.`
                   : `SPARK points earned during ${selectedMonthLabel}.${calculations.publishedMonth ? " Rankings show the published Cup results." : ""}`}
               </p>
             </div>
@@ -494,7 +505,7 @@ export default function SupervisorLeaderboard({ onClose, embedded = false, compa
                     {view === "season" && <th>Movement</th>}
                     <th>School</th>
                     {view === "month" && <th>Season Rank</th>}
-                    {view === "season" && <th>{MONTH_NAMES[selectedMonth.month]} Pts</th>}
+                    {view === "season" && <th>Cup Pts</th>}
                     <th>{view === "season" ? "Season Pts" : "Monthly Pts"}</th>
                   </tr>
                 </thead>

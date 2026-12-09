@@ -74,3 +74,25 @@ test('wallet transactions do not change the monthly leader',async()=>{
  expect(entries[0].textContent).toContain('55');
  expect(entries[1].textContent).toContain('50');
 });
+
+test('January opens the combined winter Cup and scores both months', async () => {
+ jest.setSystemTime(new Date('2027-01-20T20:00:00Z'));
+ const original = supabase.from.getMockImplementation();
+ supabase.from.mockImplementation(table => {
+  const query = original(table);
+  if (table === 'spark_points_scoring') query.abortSignal = () => Promise.resolve({data:[
+   {location_id:1, earned_points:30, service_date:'2026-12-01'},
+   {location_id:1, earned_points:40, service_date:'2027-01-20'},
+   {location_id:2, earned_points:65, service_date:'2027-01-20'},
+   {location_id:2, earned_points:100, service_date:'2027-02-01'},
+  ],error:null});
+  return query;
+ });
+ await act(async () => root.render(<SupervisorLeaderboard compact currentLocationId={1}/>));
+ const picker = host.querySelector('select');
+ expect(picker.value).toBe('2026-12');
+ expect(picker.selectedOptions[0].textContent).toBe('December 2026–January 2027 · In progress');
+ expect(picker.querySelector('[value="2027-01"]')).toBeNull();
+ expect(host.textContent).toContain('November 2026 standings are ready');
+ expect(host.querySelector('tbody tr').textContent).toContain('70');
+});
