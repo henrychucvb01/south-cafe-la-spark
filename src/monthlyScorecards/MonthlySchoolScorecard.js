@@ -135,7 +135,7 @@ function WeekSummary({ label, week }) {
   );
 }
 
-export default function MonthlySchoolScorecard({ card, onBack, backLabel = "Monthly Scorecards", showToolbar = true }) {
+export default function MonthlySchoolScorecard({ card, onBack, backLabel = "Monthly Scorecards", showToolbar = true, forExport = false }) {
   usePageNavigation({ active: showToolbar, level: 2, title: card.school.school_name || 'School Scorecard', destination: backLabel, onNavigate: onBack });
   const { school, current, previous, changes, summary } = card;
   const previousLabel = previous
@@ -237,7 +237,7 @@ export default function MonthlySchoolScorecard({ card, onBack, backLabel = "Mont
               row.lunch != null || row.breakfast != null || row.supper != null
           ) ? (
             <div className="scorecard-chart" style={{ height: "230px" }}>
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" initialDimension={forExport ? { width: 1146, height: 230 } : undefined}>
                 <LineChart
                   data={current.participationTrend}
                   margin={{ top: 10, right: 15, left: -15, bottom: 0 }}
@@ -279,6 +279,7 @@ export default function MonthlySchoolScorecard({ card, onBack, backLabel = "Mont
                     strokeWidth={2}
                     dot={{ r: 2 }}
                     activeDot={{ r: 4 }}
+                    isAnimationActive={!forExport}
                     connectNulls={false}
                   />
                   <Line
@@ -289,13 +290,14 @@ export default function MonthlySchoolScorecard({ card, onBack, backLabel = "Mont
                     strokeWidth={2.5}
                     dot={{ r: 2.5, fill: "#fff", strokeWidth: 2 }}
                     activeDot={{ r: 5 }}
+                    isAnimationActive={!forExport}
                     connectNulls={false}
                   />
                   <Line
                     type="bumpX" dataKey="supper" name="supper"
                     stroke="#8862b3" strokeWidth={2.5}
                     dot={{ r: 2.5, fill: "#fff", strokeWidth: 2 }}
-                    activeDot={{ r: 5 }} connectNulls={false}
+                    activeDot={{ r: 5 }} isAnimationActive={!forExport} connectNulls={false}
                   />
                 </LineChart>
               </ResponsiveContainer>

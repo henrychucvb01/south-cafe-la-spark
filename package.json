@@ -6,6 +6,7 @@
   "main": "src/index.tsx",
   "dependencies": {
     "@supabase/supabase-js": "^2.0.0",
+    "html2canvas": "1.4.1",
     "leaflet": "1.9.4",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.3.289",

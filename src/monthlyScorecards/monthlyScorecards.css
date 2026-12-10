@@ -55,3 +55,13 @@
 @media(max-width:1050px){.monthly-import-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.monthly-upload-guidance{align-items:flex-start;flex-direction:column}.monthly-upload-guidance strong{white-space:normal}}
 .scorecard-target-track .scorecard-mplh-value{position:relative;z-index:1}.scorecard-mplh-target-zone{position:absolute;z-index:2;top:-3px;height:15px;border-radius:999px;background:linear-gradient(90deg,rgba(49,180,191,.75),rgba(56,205,148,.82));box-shadow:0 0 9px rgba(39,188,158,.62),inset 0 0 0 1px rgba(255,255,255,.55);pointer-events:none}.scorecard-target-track .scorecard-mplh-midpoint{z-index:3;top:-6px;height:21px;width:3px;border-radius:2px;background:#08783f;box-shadow:0 0 0 2px rgba(255,255,255,.72),0 0 7px rgba(5,126,67,.55)}
+
+.scorecard-export-host {
+  position: fixed;
+  left: -20000px;
+  top: 0;
+  padding: 12px;
+  box-sizing: border-box;
+  background: #f2f6f5;
+  pointer-events: none;
+}
