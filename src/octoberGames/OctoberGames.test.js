@@ -32,9 +32,9 @@ test('photo review badge counts pending entries and clears after approval',async
  data.entries=[{id:'pending',location_id:1,quest:1,state:'pending',revision:1,feedback:'',photo_url:'test.webp'},{id:'reviewed',location_id:2,quest:0,state:'approved',feedback:'',photo_url:'door.webp'}];
  await render({supervisorPin:'admin-test'});await click('Games & Challenges');
  expect(host.querySelector('.og-review-count').textContent).toBe('1');await openReview();expect(host.querySelectorAll('img[alt="Submission for review"]')).toHaveLength(1);
- data.entries[0].state='approved';await click('Approve');expect(host.querySelector('.og-review-count')).toBeNull();expect(host.textContent).toContain('No photos awaiting review.');
- expect(api.gamesRequest).toHaveBeenLastCalledWith('review',{pin:'admin-test'},expect.objectContaining({id:'pending',state:'approved',revision:1}),undefined);
- await act(async()=>host.querySelector('.og-check input').click());expect(host.querySelectorAll('img[alt="Submission for review"]')).toHaveLength(2);
+ api.gamesRequest.mockResolvedValueOnce({review_update:{id:'pending',state:'approved',revision:2}});await click('Approve');expect(host.querySelector('.og-review-count')).toBeNull();expect(host.textContent).toContain('No photos awaiting review.');
+ expect(api.gamesRequest).toHaveBeenLastCalledWith('review',{pin:'admin-test'},expect.objectContaining({id:'pending',state:'approved',revision:1,compact_response:true}),undefined);
+ await act(async()=>host.querySelector('.og-check input').click());expect(host.querySelectorAll('img[alt="Submission for review"]')).toHaveLength(2);expect(host.querySelector('img[alt="Submission for review"]').getAttribute('src')).toBe('test.webp');
 });
 
 test.each([false,true])('Test High School can open Mystery Photos without a current puzzle (preview: %s)',async preview=>{

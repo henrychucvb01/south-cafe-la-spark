@@ -55,3 +55,42 @@ console.log('PASS: only the selected non-prefix piece reveals image pixels.');
 check((await request({action:'collection_round',pin:'admin',payload:{piece_count:48,difficulty:3,layout_seed:1234,piece_costs:Array(48).fill(3)}})).status,200);
 check((await request({action:'collection_round',pin:'admin',payload:{piece_count:49,difficulty:3,layout_seed:1234,piece_costs:Array(49).fill(3)}})).status,400);
 console.log('PASS: server permits 48 pieces and rejects 49.');
+
+const signedBatches=[];
+const reviewDb={
+ storage:{from:()=>({createSignedUrls:async paths=>{
+  signedBatches.push(paths);
+  return {data:paths.map(path=>({path,signedUrl:'https://private.test/'+path}))};
+ }})},
+ rpc:async(_name,args)=>{
+  assert.equal(args.p_payload.compact_response,undefined);
+  if(args.p_pin!=='admin')return {error:{message:'Supervisor authorization required'}};
+  return {data:{
+   admin:true,entries:[{id:'entry',state:'approved',photo_path:'entry.webp'}],
+   rounds:[{id:1,photo_path:'mystery-1.webp'},{id:2,photo_path:'mystery-2.webp'}],
+   showdowns:{rounds:[{photos:[{photo_path:'challenger.webp'}]}]},
+  }};
+ },
+};
+async function supervisorRequest(action,pin='admin'){
+ let result,status;
+ await createHandler(reviewDb,true)({method:'POST',body:{action,pin,payload:{id:'entry',compact_response:true}}},{
+  setHeader(){},status(value){status=value;return this;},json(value){result=value;},
+ });
+ return {result,status};
+}
+const listed=await supervisorRequest('list');
+assert.equal(listed.status,200);
+assert.deepEqual(signedBatches.splice(0),[['entry.webp','challenger.webp','mystery-1.webp','mystery-2.webp']]);
+assert.match(listed.result.rounds[1].photo_url,/mystery-2/);
+const reviewed=await supervisorRequest('review');
+assert.equal(reviewed.status,200);
+assert.deepEqual(reviewed.result.review_update,{id:'entry',state:'approved'});
+assert.equal(signedBatches.length,0);
+const showdown=await supervisorRequest('showdown_approve');
+assert.equal(showdown.status,200);
+assert.equal(showdown.result.showdown_review_update,true);
+assert.deepEqual(signedBatches.splice(0),[['challenger.webp']]);
+assert.equal((await supervisorRequest('review','invalid')).status,400);
+assert.equal(signedBatches.length,0);
+console.log('PASS: one cold photo batch for supervisor Games, zero signing for ordinary review, and Showdown-only signing for challenge approvals.');

@@ -8,7 +8,7 @@ const pieces=[[[0,0],[500,0],[500,1000],[0,1000]],[[500,0],[1000,0],[1000,1000],
 const bucket={createSignedUrls:async paths=>{signs++;return {data:paths.map(path=>({path,signedUrl:`https://private.test/${path}?generation=${signs}`}))};},download:async()=>{downloads++;return {data:new Blob([original])};}};
 const cache=createGamesPhotoCache({now:()=>clock});
 const handler=createHandler({storage:{from:()=>bucket},rpc:async()=>{rpcs++;if(denied)return {error:{message:'Session expired'}};return {data:{participating:true,new_challenge:true,entries:[{id:1,quest:1,state:'approved',consent:true,photo_path:path}],rounds:[{photo_path:'secret',pieces,unlocked:1,revealed_indices:revealed}]}};}},true,true,cache);
-async function call(action='list'){let status,result;await handler({method:'POST',body:{action,token:'fictional'}},{setHeader(name,value){assert.equal(value,'no-store');},status(s){status=s;return this;},json(v){result=v;}});return {status,result};}
+async function call(action='list'){let status,result;await handler({method:'POST',body:{action,token:'fictional'}},{setHeader(name,value){if(name==='Cache-Control')assert.equal(value,'no-store');},status(s){status=s;return this;},json(v){result=v;}});return {status,result};}
 const first=await call();assert.equal(first.status,200);
 for(let i=0;i<10;i++){const next=await call();assert.equal(next.result.entries[0].photo_url,first.result.entries[0].photo_url);assert.equal(next.result.rounds[0].photo_url,first.result.rounds[0].photo_url);}
 assert.equal(signs,1);assert.equal(downloads,1);assert.equal(rpcs,11,'every cached response still reauthorizes');

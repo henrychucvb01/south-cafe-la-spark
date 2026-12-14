@@ -1330,7 +1330,7 @@ function CommandCenter({ onExit, onPreviewFinishLine, onOpenSchoolAnalytics, sup
         </header>
 
         <div className="command-content">
-          {view === "bingo" ? (<SupervisorBingo supervisorPin={supervisorPin}/>) : view === "photo-library" ? (<SupervisorPhotoLibrary supervisorPin={supervisorPin}/>) : view === "rewards" ? (<RewardsManagement supervisorPin={supervisorPin}/>) : view === "settings" ? (<NotificationSettings supervisorPin={supervisorPin}/>) : view === "games" ? (<OctoberGames key={reviewQuests} initialTab={reviewQuests?"manage":"quests"} supervisorPin={supervisorPin}/>) : view === "breakfast" ? (<BreakfastRollout supervisorPin={supervisorPin}/>) : view === "spotlight" ? (
+          {view === "bingo" ? (<SupervisorBingo supervisorPin={supervisorPin}/>) : view === "photo-library" ? (<SupervisorPhotoLibrary supervisorPin={supervisorPin}/>) : view === "rewards" ? (<RewardsManagement supervisorPin={supervisorPin}/>) : view === "settings" ? (<NotificationSettings supervisorPin={supervisorPin}/>) : view === "games" ? (<OctoberGames key={reviewQuests} initialTab="manage" supervisorPin={supervisorPin}/>) : view === "breakfast" ? (<BreakfastRollout supervisorPin={supervisorPin}/>) : view === "spotlight" ? (
             <SpotlightManager supervisorPin={supervisorPin} />
           ) : view === "feedback" ? (
             <SupervisorFeedbackPanel supervisorPin={supervisorPin} />
