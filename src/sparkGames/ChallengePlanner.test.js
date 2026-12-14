@@ -4,7 +4,7 @@ import ChallengePlanner from './ChallengePlanner';
 let host,root,run;
 const draft={id:'one',month:'2027-11',monday:'2027-11-01',title:'Rainbow on a Tray',description:'Arrange a colorful meal.',goal:'Make lunch inviting.',reward_points:10,state:'proposed',revision:1};
 let data;
-beforeEach(()=>{sessionStorage.clear();data={games_planning:{drafts:[{...draft}],waves:[],warnings:[]}};global.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.append(host);root=createRoot(host);run=jest.fn(async()=>true);});
+beforeEach(()=>{sessionStorage.clear();data={server_time:'2027-11-01T16:00:00Z',games_planning:{drafts:[{...draft}],waves:[{monday:draft.monday,month:draft.month,state:'planned',release_at:'2027-11-01T14:00:00Z'}],warnings:[]}};global.IS_REACT_ACT_ENVIRONMENT=true;host=document.createElement('div');document.body.append(host);root=createRoot(host);run=jest.fn(async()=>true);});
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();});
 async function render(){await act(async()=>root.render(<ChallengePlanner data={data} run={run} busy={false}/>));const input=host.querySelector('input[type=month]');await act(async()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'2027-11');input.dispatchEvent(new Event('input',{bubbles:true}));});}
 const click=async text=>act(async()=>[...document.querySelectorAll('button')].find(b=>b.textContent===text).click());
@@ -61,4 +61,17 @@ test('Try Another preserves a custom reward and changes the subject category',as
 test('weeks are collapsed by default and example exclusions do not change quest text',async()=>{
  data.games_planning.drafts[0].state='approved';await render();expect(host.querySelector('.sg-week').open).toBe(false);
  const checkbox=host.querySelector('.sg-example-library input');await act(async()=>checkbox.click());expect(run).toHaveBeenCalledWith('games_example',{id:'one',excluded:true});expect(data.games_planning.drafts[0].title).toBe(draft.title);
+});
+
+
+test('a released Monday accepts more approvals that day but locks them the next day',async()=>{
+ data.games_planning.waves[0].state='released';
+ await render();
+ const approve=()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='Approve');
+ expect(approve().disabled).toBe(false);
+ await click('Approve');
+ expect(run).toHaveBeenCalledWith('games_approve',{ids:['one']});
+ data.server_time='2027-11-02T08:00:00Z';
+ await act(async()=>root.render(<ChallengePlanner data={data} run={run} busy={false}/>));
+ expect(approve().disabled).toBe(true);
 });
