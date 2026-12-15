@@ -298,3 +298,11 @@ test('refunds paid incorrect guesses without marking them correct',async()=>{
  expect(host.textContent).toContain('10 refunded');
  confirm.mockRestore();
 });
+
+test.each([true,false])("saved mystery answer is visible only to supervisors (supervisor: )",async supervisor=>{
+ data.admin=supervisor;
+ data.rounds[0].answer="St. Peter’s Square";
+ await render(supervisor?{supervisorPin:"admin-test"}:{});
+ await click("Mystery Photos");
+ expect(host.textContent.includes("Saved answer: St. Peter’s Square")).toBe(supervisor);
+});
